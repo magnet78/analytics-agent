@@ -1,6 +1,10 @@
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useConversationsStore } from "@/store/conversations";
-import { createConversation, deleteConversation } from "@/api/conversations";
+import {
+  createConversation,
+  deleteAllConversations,
+  deleteConversation,
+} from "@/api/conversations";
 import { ConversationItem } from "./ConversationItem";
 import { AppLogo } from "@/components/Brand/AppLogo";
 import { DataHubBadge } from "@/components/Brand/DataHubBadge";
@@ -14,6 +18,7 @@ export function Sidebar() {
     setActiveId,
     addConversation,
     removeConversation,
+    setConversations,
   } = useConversationsStore();
 
   const defaultEngine = engines[0]?.name ?? "";
@@ -29,6 +34,19 @@ export function Sidebar() {
     removeConversation(id);
   };
 
+  const handleClearAll = async () => {
+    if (conversations.length === 0) return;
+    const ok = window.confirm(
+      `Delete all ${conversations.length} conversation${
+        conversations.length === 1 ? "" : "s"
+      }? This cannot be undone. Settings and connections are kept.`,
+    );
+    if (!ok) return;
+    await deleteAllConversations();
+    setConversations([]);
+    setActiveId(null);
+  };
+
   return (
     <aside className="w-64 flex flex-col border-r border-border h-full bg-muted/40">
       {/* Brand header */}
@@ -40,13 +58,23 @@ export function Sidebar() {
         >
           <AppLogo />
         </button>
-        <button
-          onClick={handleNew}
-          className="p-1.5 rounded-md hover:bg-muted transition-colors"
-          title="New conversation"
-        >
-          <Plus className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={handleClearAll}
+            disabled={conversations.length === 0}
+            className="p-1.5 rounded-md hover:bg-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            title="Clear all conversations"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+          <button
+            onClick={handleNew}
+            className="p-1.5 rounded-md hover:bg-muted transition-colors"
+            title="New conversation"
+          >
+            <Plus className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       {/* Conversations */}
